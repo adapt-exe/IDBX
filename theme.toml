@@ -1,0 +1,100 @@
+name = "Obsidian & Slate Glass"
+brand_name = "IDBX"
+
+[colors]
+workspace_bg = "#0C0D10"
+workspace_gradient_top = "#16171B"
+workspace_gradient_bottom = "#090A0D"
+sidebar_bg = "#0B0C0F"
+sidebar_item_active_bg = "#171920"
+sidebar_item_hover_bg = "#13151B"
+sidebar_text = "#F4F5F7"
+sidebar_text_muted = "#797E8A"
+table_bg = "#0E0F13"
+table_header_bg = "#0E0F13"
+table_row_even_bg = "#0E0F13"
+table_row_odd_bg = "#101116"
+table_row_hover_bg = "#161820"
+table_row_selected_bg = "#1C212C"
+table_text = "#ECEEF2"
+table_text_muted = "#858A96"
+table_grid_border = "#FFFFFF0D"
+glass_top = "#A7B6C8DC"
+glass_mid = "#7D91AAD6"
+glass_bottom = "#94A8C3DF"
+glass_highlight = "#ECF4FF78"
+glass_border = "#FFFFFF4A"
+glass_pill_active_bg = "#FFFFFF"
+glass_pill_active_text = "#141923"
+glass_text = "#FFFFFF"
+glass_text_muted = "#E6EFFAE0"
+rail_bg = "#141519"
+rail_active_top = "#2A2D36"
+rail_active_bottom = "#191B20"
+selection_handle = "#FFFFFFEB"
+input_well_bg = "#121318"
+border_subtle = "#FFFFFF12"
+border_strong = "#FFFFFF24"
+accent = "#84A3CC"
+accent_hover = "#9BB8DE"
+accent_text = "#0E0F13"
+amount_positive = "#34D399"
+amount_negative = "#F87171"
+amount_neutral = "#9CA3AF"
+resize_handle = "#FFFFFF18"
+resize_handle_active = "#FFFFFF4D"
+keycap_bg = "#1A1C22"
+keycap_border = "#FFFFFF1C"
+keycap_text = "#8E939E"
+checkbox_checked_bg = "#FFFFFF"
+checkbox_checked_fg = "#0E0F13"
+checkbox_unchecked_bg = "#2E3037"
+checkbox_unchecked_border = "#FFFFFF1A"
+status_success = "#34D399"
+status_warning = "#FBBF24"
+status_error = "#F87171"
+shadow_color = "#000000D8"
+
+[opacity]
+sidebar = 0.98
+glass_panel = 0.88
+table_surface = 0.98
+header_bar = 0.96
+hover_overlay = 0.08
+disabled = 0.42
+shadow = 0.55
+blur = 28.0
+
+[radii]
+window = 16.0
+panel = 24.0
+card = 16.0
+button = 18.0
+input = 10.0
+keycap = 6.0
+checkbox = 5.0
+pill = 24.0
+shadow_depth = 14.0
+shadow_spread = 1.0
+
+[fonts]
+ui_family = "Bahnschrift"
+mono_family = "Cascadia Mono"
+body_size = 13.5
+heading_size = 15.5
+small_size = 11.5
+mono_size = 12.5
+table_header_size = 12.5
+
+[density]
+preset = "comfortable"
+compact_multiplier = 0.85
+comfortable_multiplier = 1.0
+spacious_multiplier = 1.25
+base_row_height = 32.0
+base_sidebar_width = 224.0
+base_toolbar_height = 44.0
+base_panel_padding = 12.0
+base_item_spacing = 8.0
+base_cell_padding_x = 10.0
+base_cell_padding_y = 6.0

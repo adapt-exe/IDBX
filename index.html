@@ -1,0 +1,1207 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="obsidian">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IDBX — Obsidian &amp; Slate Glass Data Workbench</title>
+  <style>
+    :root {
+      --bg: #0C0D10;
+      --bg-top: #16171B;
+      --bg-bot: #090A0D;
+      --sidebar: #0B0C0F;
+      --sidebar-active: #171920;
+      --sidebar-hover: #13151B;
+      --sidebar-text: #F4F5F7;
+      --sidebar-muted: #797E8A;
+      --table-bg: #0E0F13;
+      --table-odd: #101116;
+      --table-hover: #161820;
+      --table-selected: #1C212C;
+      --table-text: #ECEEF2;
+      --table-muted: #858A96;
+      --table-grid: rgba(255, 255, 255, 0.05);
+      --glass-top: rgba(167, 182, 200, 0.86);
+      --glass-mid: rgba(125, 145, 170, 0.84);
+      --glass-bot: rgba(148, 168, 195, 0.87);
+      --glass-highlight: rgba(236, 244, 255, 0.42);
+      --glass-border: rgba(255, 255, 255, 0.29);
+      --glass-pill-bg: #FFFFFF;
+      --glass-pill-text: #141923;
+      --glass-text: #FFFFFF;
+      --glass-muted: rgba(230, 239, 250, 0.88);
+      --rail: #141519;
+      --rail-top: #2A2D36;
+      --rail-bot: #191B20;
+      --input-bg: #121318;
+      --border-subtle: rgba(255, 255, 255, 0.07);
+      --border-strong: rgba(255, 255, 255, 0.14);
+      --accent: #84A3CC;
+      --pos: #34D399;
+      --neg: #F87171;
+      --keycap-bg: #1A1C22;
+      --keycap-border: rgba(255, 255, 255, 0.11);
+      --keycap-text: #8E939E;
+      --radius-win: 16px;
+      --radius-panel: 24px;
+      --radius-card: 16px;
+      --radius-input: 10px;
+      --font-ui: "Bahnschrift", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --font-mono: "Cascadia Mono", "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+    }
+
+    html[data-theme="slate"] {
+      --bg: #0F172A;
+      --bg-top: #16213A;
+      --bg-bot: #0B1120;
+      --sidebar: #111C33;
+      --sidebar-active: #1E2D4D;
+      --sidebar-hover: #172440;
+      --sidebar-text: #E2E8F0;
+      --sidebar-muted: #94A3B8;
+      --table-bg: #131E36;
+      --table-odd: #16233E;
+      --table-hover: #1F3052;
+      --table-selected: rgba(29, 78, 216, 0.30);
+      --table-text: #F1F5F9;
+      --table-muted: #94A3B8;
+      --table-grid: #243454;
+      --glass-top: rgba(30, 41, 59, 0.91);
+      --glass-mid: rgba(23, 34, 53, 0.86);
+      --glass-bot: rgba(15, 23, 42, 0.80);
+      --glass-highlight: rgba(51, 65, 85, 0.55);
+      --glass-border: rgba(71, 85, 105, 0.50);
+      --glass-pill-bg: #F8FAFC;
+      --glass-pill-text: #0F172A;
+      --glass-text: #F8FAFC;
+      --glass-muted: rgba(203, 213, 225, 0.88);
+      --rail: #111C33;
+      --rail-top: #23365B;
+      --rail-bot: #16233E;
+      --input-bg: #0D1526;
+      --border-subtle: #243454;
+      --border-strong: #334155;
+      --accent: #38BDF8;
+      --keycap-bg: #1E293B;
+      --keycap-border: #475569;
+      --keycap-text: #CBD5E1;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100vh;
+      background:
+        radial-gradient(60% 45% at 24% 18%, rgba(132, 163, 204, 0.08), transparent 70%),
+        radial-gradient(50% 40% at 78% 62%, rgba(56, 189, 248, 0.05), transparent 70%),
+        linear-gradient(155deg, var(--bg-top) 0%, var(--bg) 50%, var(--bg-bot) 100%);
+      color: var(--table-text);
+      font-family: var(--font-ui);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      transition: background 0.35s ease, color 0.25s ease;
+    }
+
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 28px 24px 64px;
+    }
+
+    /* Nav */
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding-bottom: 44px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: var(--sidebar-text);
+    }
+
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 18px;
+      font-size: 13px;
+      color: var(--sidebar-muted);
+    }
+
+    .nav-links a {
+      color: inherit;
+      text-decoration: none;
+      transition: color 0.15s;
+    }
+    .nav-links a:hover { color: var(--sidebar-text); }
+
+    .theme-switch {
+      display: inline-flex;
+      padding: 3px;
+      background: var(--input-bg);
+      border: 1px solid var(--border-subtle);
+      border-radius: 999px;
+      gap: 2px;
+    }
+
+    .theme-switch button {
+      border: none;
+      background: transparent;
+      color: var(--sidebar-muted);
+      font-family: var(--font-ui);
+      font-size: 12px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.18s;
+    }
+
+    .theme-switch button.active {
+      background: var(--sidebar-active);
+      color: var(--sidebar-text);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    }
+
+    /* Hero */
+    .hero {
+      text-align: center;
+      max-width: 660px;
+      margin: 0 auto 42px;
+    }
+
+    .hero-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--accent);
+      background: rgba(132, 163, 204, 0.08);
+      border: 1px solid var(--border-subtle);
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 18px;
+    }
+
+    h1 {
+      font-size: clamp(2rem, 4.2vw, 3.1rem);
+      font-weight: 600;
+      letter-spacing: -0.025em;
+      line-height: 1.12;
+      color: var(--sidebar-text);
+      margin-bottom: 14px;
+    }
+
+    .hero p {
+      font-size: 15.5px;
+      color: var(--table-muted);
+      margin-bottom: 24px;
+    }
+
+    .hero-actions {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .cmd-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--input-bg);
+      border: 1px solid var(--border-strong);
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      color: var(--table-text);
+      cursor: pointer;
+      transition: border-color 0.15s;
+    }
+    .cmd-pill:hover { border-color: var(--accent); }
+
+    .btn-ghost {
+      border: 1px solid var(--border-subtle);
+      background: rgba(255, 255, 255, 0.03);
+      color: var(--sidebar-muted);
+      font-family: var(--font-ui);
+      font-size: 12.5px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .btn-ghost:hover {
+      color: var(--sidebar-text);
+      border-color: var(--border-strong);
+    }
+
+    /* Interactive App Window Mockup */
+    .window-shell {
+      position: relative;
+      border-radius: var(--radius-win);
+      border: 1px solid var(--border-strong);
+      background: linear-gradient(155deg, var(--bg-top), var(--bg) 55%, var(--bg-bot));
+      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.65);
+      overflow: hidden;
+      margin-bottom: 64px;
+    }
+
+    .window-chrome {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border-subtle);
+      background: rgba(0, 0, 0, 0.22);
+      font-size: 12px;
+      color: var(--sidebar-muted);
+    }
+
+    .traffic {
+      display: flex;
+      gap: 7px;
+    }
+    .traffic span {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.14);
+    }
+
+    .app-layout {
+      display: grid;
+      grid-template-columns: 208px 1fr;
+      min-height: 490px;
+      position: relative;
+    }
+
+    /* Splash overlay inside mockup */
+    .splash-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 20;
+      background:
+        radial-gradient(40% 35% at 30% 38%, rgba(42, 46, 56, 0.45), transparent 70%),
+        radial-gradient(45% 40% at 66% 56%, rgba(62, 67, 80, 0.35), transparent 70%),
+        linear-gradient(145deg, #050608 0%, #14161B 52%, #22252D 100%);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      transition: opacity 0.35s ease;
+    }
+    .splash-overlay.open { display: flex; }
+
+    .splash-track-wrap {
+      width: min(320px, 68%);
+      position: relative;
+      padding-top: 56px;
+    }
+
+    .splash-readout {
+      position: absolute;
+      top: 0;
+      transform: translateX(-50%);
+      text-align: center;
+      pointer-events: none;
+    }
+
+    .splash-pct {
+      font-size: 20px;
+      font-weight: 500;
+      color: #F4F6FA;
+      line-height: 1.05;
+    }
+
+    .splash-rem {
+      font-size: 8.5px;
+      letter-spacing: 0.12em;
+      color: rgba(244, 246, 250, 0.78);
+      margin-bottom: 10px;
+    }
+
+    .splash-track {
+      height: 2px;
+      background: rgba(240, 242, 246, 0.22);
+      position: relative;
+    }
+
+    .splash-fill {
+      height: 100%;
+      width: 0%;
+      background: #F4F6FA;
+      position: relative;
+    }
+
+    .splash-fill::after {
+      content: "/";
+      position: absolute;
+      right: -4px;
+      top: -9px;
+      font-size: 13px;
+      color: #F4F6FA;
+    }
+
+    .splash-cancel {
+      margin-top: 14px;
+      background: none;
+      border: none;
+      color: rgba(240, 242, 246, 0.62);
+      font-size: 10px;
+      letter-spacing: 0.08em;
+      cursor: pointer;
+    }
+    .splash-cancel:hover { color: #F4F6FA; }
+
+    /* Sidebar */
+    .sidebar {
+      background: var(--sidebar);
+      border-right: 1px solid var(--border-subtle);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .sidebar-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 4px 4px 10px;
+      border-bottom: 1px solid var(--border-subtle);
+      margin-bottom: 4px;
+    }
+
+    .nav-item {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 7px 10px;
+      border-radius: var(--radius-input);
+      font-size: 12.5px;
+      color: var(--sidebar-muted);
+      cursor: pointer;
+      transition: background 0.14s, color 0.14s;
+      user-select: none;
+    }
+
+    .nav-item:hover {
+      background: var(--sidebar-hover);
+      color: var(--sidebar-text);
+    }
+
+    .nav-item.active {
+      background: var(--sidebar-active);
+      color: var(--sidebar-text);
+    }
+
+    .nav-item.active::before,
+    .nav-item.active::after {
+      content: "";
+      position: absolute;
+      inset: 1px;
+      border-radius: 8px;
+      pointer-events: none;
+      background:
+        linear-gradient(#FFFFFFEB, #FFFFFFEB) 0 0 / 6px 1.4px no-repeat,
+        linear-gradient(#FFFFFFEB, #FFFFFFEB) 0 0 / 1.4px 6px no-repeat,
+        linear-gradient(#FFFFFFEB, #FFFFFFEB) 100% 0 / 6px 1.4px no-repeat,
+        linear-gradient(#FFFFFFEB, #FFFFFFEB) 100% 0 / 1.4px 6px no-repeat,
+        linear-gradient(#FFFFFFEB, #FFFFFFEB) 0 100% / 6px 1.4px no-repeat,
+        linear-gradient(#FFFFFFEB, #FFFFFFEB) 0 100% / 1.4px 6px no-repeat,
+        linear-gradient(#FFFFFFEB, #FFFFFFEB) 100% 100% / 6px 1.4px no-repeat,
+        linear-gradient(#FFFFFFEB, #FFFFFFEB) 100% 100% / 1.4px 6px no-repeat;
+    }
+
+    .sidebar-section {
+      font-size: 11px;
+      color: var(--sidebar-muted);
+      margin: 8px 6px 2px;
+    }
+
+    .keycap {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--keycap-text);
+      background: var(--keycap-bg);
+      border: 1px solid var(--keycap-border);
+      padding: 1px 6px;
+      border-radius: 6px;
+    }
+
+    .badge-count {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--sidebar-muted);
+    }
+
+    /* Main Workspace */
+    .workspace {
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .command-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .cmd-input-well {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--input-bg);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-input);
+      padding: 6px 10px;
+    }
+    .cmd-input-well:focus-within { border-color: var(--border-strong); }
+
+    .cmd-input-well input {
+      flex: 1;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: var(--table-text);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      min-width: 0;
+    }
+    .cmd-input-well input::placeholder { color: var(--table-muted); }
+
+    .ds-pill {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--sidebar-muted);
+      background: var(--rail);
+      border: 1px solid var(--border-subtle);
+      padding: 5px 11px;
+      border-radius: 999px;
+    }
+
+    .body-row {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 48px 1fr 278px;
+      gap: 10px;
+      min-height: 0;
+    }
+
+    /* Floating Vertical Rail */
+    .rail {
+      background: var(--rail);
+      border: 1px solid var(--border-subtle);
+      border-radius: 24px;
+      padding: 8px 5px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      height: fit-content;
+    }
+
+    .rail-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 14px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--sidebar-muted);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .rail-btn:hover { background: var(--sidebar-hover); color: var(--sidebar-text); }
+    .rail-btn.active {
+      background: linear-gradient(180deg, var(--rail-top), var(--rail-bot));
+      border-color: var(--border-strong);
+      color: var(--sidebar-text);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    }
+
+    /* Data Table Card */
+    .table-card {
+      background: var(--table-bg);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-card);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .table-toolbar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--table-grid);
+      flex-wrap: wrap;
+    }
+
+    .pill-btn {
+      font-family: var(--font-ui);
+      font-size: 11.5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border-subtle);
+      background: var(--input-bg);
+      color: var(--table-text);
+      cursor: pointer;
+    }
+    .pill-btn.primary {
+      background: rgba(236, 244, 255, 0.14);
+      border-color: rgba(255, 255, 255, 0.2);
+      color: #fff;
+    }
+    .pill-btn:hover { border-color: var(--border-strong); }
+
+    .grid-wrap {
+      overflow-x: auto;
+      flex: 1;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+
+    th {
+      text-align: left;
+      padding: 8px 10px;
+      font-weight: 500;
+      color: var(--table-muted);
+      border-bottom: 1px solid var(--table-grid);
+      border-right: 1px solid var(--table-grid);
+      cursor: pointer;
+      white-space: nowrap;
+      user-select: none;
+    }
+    th:hover { background: var(--table-hover); color: var(--table-text); }
+    th.num, td.num { text-align: right; font-family: var(--font-mono); }
+
+    td {
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--table-grid);
+      border-right: 1px solid var(--table-grid);
+      white-space: nowrap;
+    }
+    tr:nth-child(even) td { background: var(--table-odd); }
+    tr:hover td { background: var(--table-hover); }
+    tr.selected td { background: var(--table-selected); }
+
+    td.editable:focus {
+      outline: 1.5px solid var(--accent);
+      outline-offset: -1.5px;
+      background: var(--input-bg);
+    }
+
+    .amt-pos { color: var(--pos); font-family: var(--font-mono); }
+    .amt-neg { color: var(--neg); font-family: var(--font-mono); }
+    .mono { font-family: var(--font-mono); color: var(--table-muted); }
+
+    /* Frosted Glass Inspector */
+    .glass-card {
+      position: relative;
+      border-radius: var(--radius-panel);
+      padding: 14px;
+      background: linear-gradient(155deg, var(--glass-top), var(--glass-mid) 52%, var(--glass-bot));
+      border: 1px solid var(--glass-border);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.42), inset 0 1px 0 var(--glass-highlight);
+      color: var(--glass-text);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .seg-control {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      background: rgba(255, 255, 255, 0.11);
+      border: 1px solid rgba(255, 255, 255, 0.20);
+      border-radius: 999px;
+      padding: 2.5px;
+    }
+
+    .seg-control button {
+      border: none;
+      background: transparent;
+      color: var(--glass-muted);
+      font-family: var(--font-ui);
+      font-size: 11px;
+      padding: 5px 4px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .seg-control button.active {
+      background: var(--glass-pill-bg);
+      color: var(--glass-pill-text);
+      font-weight: 500;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
+    }
+
+    .glass-hero {
+      padding: 4px 2px 8px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.22);
+    }
+    .glass-hero .big {
+      font-size: 24px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+    }
+    .glass-hero .sub {
+      font-size: 11.5px;
+      color: var(--glass-muted);
+      margin-top: 2px;
+    }
+
+    .metric-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 10px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.10);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      font-size: 11.5px;
+    }
+    .metric-row span:first-child { color: var(--glass-muted); }
+    .metric-row span:last-child { font-family: var(--font-mono); font-size: 11px; }
+
+    /* Minimal Features Grid */
+    .section-title {
+      font-size: 12px;
+      font-family: var(--font-mono);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--sidebar-muted);
+      margin-bottom: 14px;
+    }
+
+    .features {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 56px;
+    }
+
+    .feature-card {
+      background: rgba(14, 15, 19, 0.72);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-card);
+      padding: 18px;
+    }
+    .feature-card h3 {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--sidebar-text);
+      margin-bottom: 6px;
+    }
+    .feature-card p {
+      font-size: 12.5px;
+      color: var(--table-muted);
+    }
+
+    /* Footer / Shortcuts */
+    footer {
+      border-top: 1px solid var(--border-subtle);
+      padding-top: 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 14px;
+      font-size: 12px;
+      color: var(--sidebar-muted);
+    }
+
+    .shortcuts {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    @media (max-width: 960px) {
+      .app-layout { grid-template-columns: 1fr; }
+      .sidebar { display: none; }
+      .body-row { grid-template-columns: 1fr; }
+      .rail { flex-direction: row; width: fit-content; }
+      .features { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media (max-width: 560px) {
+      .features { grid-template-columns: 1fr; }
+      .nav-links { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <a class="brand" href="#">
+        <!-- 6-Hex Cluster Logo -->
+        <svg width="28" height="28" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.35">
+          <polygon points="16.9,14 15.45,16.5 12.55,16.5 11.1,14 12.55,11.5 15.45,11.5" />
+          <polygon points="24.2,10.1 22.4,13.2 18.8,13.2 17.0,10.1 18.8,7.0 22.4,7.0" />
+          <polygon points="17.6,6.3 15.8,9.4 12.2,9.4 10.4,6.3 12.2,3.2 15.8,3.2" />
+          <polygon points="11.0,10.1 9.2,13.2 5.6,13.2 3.8,10.1 5.6,7.0 9.2,7.0" />
+          <polygon points="11.0,17.9 9.2,21.0 5.6,21.0 3.8,17.9 5.6,14.8 9.2,14.8" />
+          <polygon points="17.6,21.7 15.8,24.8 12.2,24.8 10.4,21.7 12.2,18.6 15.8,18.6" />
+          <polygon points="24.2,17.9 22.4,21.0 18.8,21.0 17.0,17.9 18.8,14.8 22.4,14.8" />
+        </svg>
+        <!-- Geometric IDBX Wordmark -->
+        <svg width="64" height="17" viewBox="0 0 64 17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="miter">
+          <path d="M1 1.5 H6 M3.5 1.5 V15.5 M1 15.5 H6" />
+          <path d="M12.5 1.5 H19.5 L23 5 V12 L19.5 15.5 H12.5 Z" />
+          <path d="M28.5 1.5 H35.5 L38 4.2 V6.8 L35.8 8.5 L38 10.2 V12.8 L35.5 15.5 H28.5 Z M28.5 8.5 H35.8" />
+          <path d="M44 1.5 L54.5 15.5 M54.5 1.5 L44 15.5" />
+        </svg>
+      </a>
+
+      <div class="nav-right">
+        <nav class="nav-links">
+          <a href="#preview">Preview</a>
+          <a href="#features">Features</a>
+          <a href="#run">Run</a>
+        </nav>
+        <div class="theme-switch" role="group" aria-label="Theme preset">
+          <button id="btn-obsidian" class="active" onclick="setTheme('obsidian')">Obsidian</button>
+          <button id="btn-slate" onclick="setTheme('slate')">Slate Glass</button>
+        </div>
+      </div>
+    </header>
+
+    <section class="hero">
+      <div class="hero-tag">Rust &middot; eframe / egui &middot; Embedded SQLite</div>
+      <h1>Obsidian &amp; Slate Glass<br />local data workbench.</h1>
+      <p>
+        Create SQLite tables, inspect external <code>.db</code> files, filter with optional SQL or plain text, and edit cells inline—with live-reloaded themes.
+      </p>
+      <div class="hero-actions">
+        <button class="cmd-pill" onclick="copyRunCmd(this)" title="Click to copy">
+          <span>$ cargo run</span>
+          <span class="keycap" id="copy-badge">Copy</span>
+        </button>
+        <button class="btn-ghost" onclick="playSplash()">Preview Startup Sequence</button>
+      </div>
+    </section>
+
+    <section id="preview" class="window-shell" aria-label="Interactive IDBX Workspace Preview">
+      <div class="window-chrome">
+        <div class="traffic"><span></span><span></span><span></span></div>
+        <span style="font-family: var(--font-mono); font-size: 11px;">IDBX &mdash; idbx.db (interactive preview)</span>
+        <span style="font-family: var(--font-mono); font-size: 11px;" id="theme-indicator">Obsidian &amp; Slate Glass</span>
+      </div>
+
+      <div class="app-layout">
+        <!-- Monochrome Fade-In Loading Sequence -->
+        <div id="splash" class="splash-overlay">
+          <div class="splash-track-wrap">
+            <div class="splash-readout" id="splash-readout" style="left: 0%;">
+              <div class="splash-pct" id="splash-pct">100%</div>
+              <div class="splash-rem">REMAINING</div>
+            </div>
+            <div class="splash-track">
+              <div class="splash-fill" id="splash-fill"></div>
+            </div>
+            <button class="splash-cancel" onclick="stopSplash()">&#10005; CANCEL</button>
+          </div>
+        </div>
+
+        <!-- Charcoal Sidebar -->
+        <aside class="sidebar">
+          <div class="sidebar-top">
+            <span style="font-weight: 600; font-size: 13px; letter-spacing: 0.08em; color: var(--sidebar-text);">IDBX</span>
+            <span class="keycap">&#8984; K</span>
+          </div>
+          <div class="nav-item" onclick="quickNote('New Table Builder (Cmd+N)')">
+            <span>+ New Table</span>
+            <span class="keycap">&#8984; N</span>
+          </div>
+          <div class="nav-item" onclick="quickNote('Import CSV / JSON with type inference')">
+            <span>&#8593; Import CSV / JSON</span>
+          </div>
+          <div class="nav-item" onclick="quickNote('Open external .db / WITHOUT ROWID')">
+            <span>&#9673; Open SQLite (.db)</span>
+          </div>
+
+          <div class="sidebar-section">Tables</div>
+          <div class="nav-item active" data-ds="transactions" onclick="switchDataset('transactions', this)">
+            <span>Transactions</span>
+            <span class="badge-count">5</span>
+          </div>
+          <div class="nav-item" data-ds="accounts" onclick="switchDataset('accounts', this)">
+            <span>Accounts</span>
+            <span class="badge-count">4</span>
+          </div>
+
+          <div class="sidebar-section">Recents</div>
+          <div class="nav-item" onclick="applyQuickFilter('WHERE amount > 0')">
+            <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">WHERE amount &gt; 0</span>
+          </div>
+          <div class="nav-item" onclick="applyQuickFilter('Cloud')">
+            <span>Cloud</span>
+          </div>
+        </aside>
+
+        <!-- Central Workspace -->
+        <div class="workspace">
+          <div class="command-bar">
+            <div class="cmd-input-well">
+              <input id="query-box" type="text" placeholder="Ask IDBX or type SQL (e.g. Cloud, > 0, or clear)..." oninput="renderGrid()" />
+              <span class="keycap">&#8984; K</span>
+            </div>
+            <span class="ds-pill" id="active-ds-pill">transactions</span>
+          </div>
+
+          <div class="body-row">
+            <!-- Floating Pill Rail -->
+            <div class="rail" aria-label="Workspace Views">
+              <button class="rail-btn active" title="Table Grid" onclick="setGlassSegment('overview', this)">&#9638;</button>
+              <button class="rail-btn" title="SQL Plan" onclick="setGlassSegment('sql', this)">&#8644;</button>
+              <button class="rail-btn" title="Theme Studio" onclick="setGlassSegment('theme', this)">&#9881;</button>
+            </div>
+
+            <!-- Inline Editable Grid -->
+            <div class="table-card">
+              <div class="table-toolbar">
+                <button class="pill-btn primary" onclick="addDemoRow()">+ Add Row</button>
+                <button class="pill-btn" onclick="renderGrid()">Refresh</button>
+                <button class="pill-btn" onclick="applyQuickFilter('')">Clear Filter</button>
+                <span style="margin-left:auto; font-size:11px; color:var(--table-muted);">Double-click cells to edit</span>
+              </div>
+              <div class="grid-wrap">
+                <table>
+                  <thead id="grid-head"></thead>
+                  <tbody id="grid-body"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Frosted Glass Inspector -->
+            <aside class="glass-card">
+              <div class="seg-control">
+                <button id="seg-overview" class="active" onclick="setGlassSegment('overview')">Overview</button>
+                <button id="seg-sql" onclick="setGlassSegment('sql')">SQL Plan</button>
+                <button id="seg-theme" onclick="setGlassSegment('theme')">Theme</button>
+              </div>
+              <div class="glass-hero">
+                <div class="big" id="glass-headline">+$35,517.25</div>
+                <div class="sub" id="glass-sub">transactions &bull; 5 visible rows</div>
+              </div>
+              <div id="glass-metrics" style="display:flex;flex-direction:column;gap:7px;"></div>
+            </aside>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="features">
+      <div class="section-title">What's inside</div>
+      <div class="features">
+        <div class="feature-card">
+          <h3>Zero-Setup SQLite</h3>
+          <p>Static bundled <code>rusqlite</code> backed by <code>idbx.db</code>, plus external <code>.db</code> and <code>WITHOUT ROWID</code> inspection.</p>
+        </div>
+        <div class="feature-card">
+          <h3>Optional SQL</h3>
+          <p>Filter with plain keywords or use <code>SELECT</code>, <code>WHERE</code>, <code>ORDER BY</code>, <code>LIKE</code>, <code>CONTAINS</code>, and <code>LIMIT</code>.</p>
+        </div>
+        <div class="feature-card">
+          <h3>Inline Grid &amp; IO</h3>
+          <p>Excel-style editing with typed validation, keyboard navigation, and streaming CSV/JSON import &amp; export.</p>
+        </div>
+        <div class="feature-card">
+          <h3>Live Theme Tokens</h3>
+          <p>Polls <code>theme.toml</code> or JSON presets every 250 ms for colors, blur, radii, density, and custom fonts.</p>
+        </div>
+      </div>
+    </section>
+
+    <footer id="run">
+      <div class="shortcuts">
+        <span><span class="keycap">&#8984; K</span> Focus query</span>
+        <span><span class="keycap">&#8984; N</span> New table</span>
+        <span><span class="keycap">F2</span> Edit cell</span>
+        <span><span class="keycap">Tab</span> Next cell</span>
+      </div>
+      <div>Built in Rust with <code>eframe</code> / <code>egui</code> &middot; Obsidian &amp; Slate Glass</div>
+    </footer>
+  </div>
+
+  <script>
+    const DATASETS = {
+      transactions: {
+        cols: [
+          { key: "id", label: "id", type: "num" },
+          { key: "counterparty", label: "counterparty", type: "text" },
+          { key: "category", label: "category", type: "text" },
+          { key: "amount", label: "amount", type: "amount" },
+          { key: "cleared", label: "cleared", type: "bool" }
+        ],
+        rows: [
+          { id: 1001, counterparty: "Vertex SaaS Billing", category: "SaaS Revenue", amount: 4820000, cleared: true },
+          { id: 1002, counterparty: "Helios Cloud Compute", category: "Cloud Infra", amount: -384025, cleared: true },
+          { id: 1003, counterparty: "Northstar Payroll", category: "Payroll", amount: -1940000, cleared: true },
+          { id: 1004, counterparty: "Summit Invoice #4082", category: "Invoice", amount: 1000000, cleared: true },
+          { id: 1005, counterparty: "Aperture CI Runners", category: "Cloud Infra", amount: -599, cleared: false }
+        ]
+      },
+      accounts: {
+        cols: [
+          { key: "id", label: "id", type: "num" },
+          { key: "code", label: "code", type: "text" },
+          { key: "name", label: "name", type: "text" },
+          { key: "balance", label: "balance", type: "amount" },
+          { key: "active", label: "active", type: "bool" }
+        ],
+        rows: [
+          { id: 1, code: "ACC-1001", name: "Operating Checking", balance: 18425000, active: true },
+          { id: 2, code: "ACC-1002", name: "Cloud Treasury", balance: 9241050, active: true },
+          { id: 3, code: "ACC-1003", name: "Payroll Reserve", balance: 6480000, active: true },
+          { id: 4, code: "ACC-1006", name: "Vendor Clearing", balance: -412000, active: true }
+        ]
+      }
+    };
+
+    let activeDs = "transactions";
+    let glassSegment = "overview";
+    let sortKey = null;
+    let sortAsc = true;
+    let splashTimer = null;
+
+    function fmtAmount(cents) {
+      const abs = (Math.abs(cents) / 100).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      if (cents > 0) return `+$${abs}`;
+      if (cents < 0) return `-$${abs}`;
+      return `$${abs}`;
+    }
+
+    function setTheme(name) {
+      document.documentElement.setAttribute("data-theme", name);
+      document.getElementById("btn-obsidian").classList.toggle("active", name === "obsidian");
+      document.getElementById("btn-slate").classList.toggle("active", name === "slate");
+      document.getElementById("theme-indicator").textContent = name === "obsidian" ? "Obsidian & Slate Glass" : "Slate Glass (JSON)";
+      renderGlass();
+    }
+
+    function switchDataset(ds, el) {
+      activeDs = ds;
+      sortKey = null;
+      document.querySelectorAll(".sidebar .nav-item[data-ds]").forEach(n => n.classList.remove("active"));
+      if (el) el.classList.add("active");
+      document.getElementById("active-ds-pill").textContent = ds;
+      renderGrid();
+    }
+
+    function applyQuickFilter(q) {
+      document.getElementById("query-box").value = q;
+      renderGrid();
+    }
+
+    function quickNote(msg) {
+      document.getElementById("glass-sub").textContent = msg;
+    }
+
+    function setGlassSegment(seg, railBtn) {
+      glassSegment = seg;
+      document.getElementById("seg-overview").classList.toggle("active", seg === "overview");
+      document.getElementById("seg-sql").classList.toggle("active", seg === "sql");
+      document.getElementById("seg-theme").classList.toggle("active", seg === "theme");
+      if (railBtn) {
+        document.querySelectorAll(".rail-btn").forEach(b => b.classList.remove("active"));
+        railBtn.classList.add("active");
+      }
+      renderGlass();
+    }
+
+    function toggleSort(key) {
+      if (sortKey === key) {
+        if (sortAsc) sortAsc = false;
+        else sortKey = null;
+      } else {
+        sortKey = key;
+        sortAsc = true;
+      }
+      renderGrid();
+    }
+
+    function addDemoRow() {
+      const ds = DATASETS[activeDs];
+      const nextId = ds.rows.reduce((m, r) => Math.max(m, r.id), 0) + 1;
+      if (activeDs === "transactions") {
+        ds.rows.push({ id: nextId, counterparty: "New Vendor", category: "Operations", amount: -12500, cleared: false });
+      } else {
+        ds.rows.push({ id: nextId, code: `ACC-${1000 + nextId}`, name: "New Account", balance: 250000, active: true });
+      }
+      renderGrid();
+    }
+
+    function filteredRows() {
+      const ds = DATASETS[activeDs];
+      const q = document.getElementById("query-box").value.trim();
+      let rows = [...ds.rows];
+      if (q) {
+        const lower = q.toLowerCase();
+        if (lower === "where amount > 0" || lower === "> 0") {
+          rows = rows.filter(r => (r.amount ?? r.balance) > 0);
+        } else if (lower === "where amount < 0" || lower === "< 0") {
+          rows = rows.filter(r => (r.amount ?? r.balance) < 0);
+        } else {
+          rows = rows.filter(r => Object.values(r).some(v => String(v).toLowerCase().includes(lower)));
+        }
+      }
+      if (sortKey) {
+        rows.sort((a, b) => {
+          const av = a[sortKey], bv = b[sortKey];
+          const cmp = typeof av === "number" ? av - bv : String(av).localeCompare(String(bv));
+          return sortAsc ? cmp : -cmp;
+        });
+      }
+      return rows;
+    }
+
+    function renderGrid() {
+      const ds = DATASETS[activeDs];
+      const rows = filteredRows();
+      const head = document.getElementById("grid-head");
+      const body = document.getElementById("grid-body");
+
+      head.innerHTML = `<tr>${ds.cols.map(c => {
+        const arrow = sortKey === c.key ? (sortAsc ? " ▲" : " ▼") : "";
+        return `<th class="${c.type === "num" || c.type === "amount" ? "num" : ""}" onclick="toggleSort('${c.key}')">${c.label}${arrow}</th>`;
+      }).join("")}</tr>`;
+
+      body.innerHTML = rows.map(r => `<tr>${ds.cols.map(c => {
+        const val = r[c.key];
+        if (c.type === "amount") {
+          const cls = val > 0 ? "amt-pos" : val < 0 ? "amt-neg" : "mono";
+          return `<td class="num ${cls}">${fmtAmount(val)}</td>`;
+        }
+        if (c.type === "num") return `<td class="num mono">${val}</td>`;
+        if (c.type === "bool") return `<td class="mono">${val}</td>`;
+        return `<td class="editable" contenteditable="true" onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur();}" onblur="updateText(${r.id}, '${c.key}', this.textContent)">${val}</td>`;
+      }).join("")}</tr>`).join("");
+
+      const badge = document.querySelector(`.nav-item[data-ds="${activeDs}"] .badge-count`);
+      if (badge) badge.textContent = String(ds.rows.length);
+
+      renderGlass(rows);
+    }
+
+    function updateText(id, key, text) {
+      const row = DATASETS[activeDs].rows.find(r => r.id === id);
+      if (row) row[key] = text.trim() || row[key];
+    }
+
+    function renderGlass(rowsArg) {
+      const ds = DATASETS[activeDs];
+      const rows = rowsArg || filteredRows();
+      const amtKey = ds.cols.find(c => c.type === "amount").key;
+      const pos = ds.rows.filter(r => r[amtKey] > 0).reduce((s, r) => s + r[amtKey], 0);
+      const neg = ds.rows.filter(r => r[amtKey] < 0).reduce((s, r) => s + r[amtKey], 0);
+      const net = pos + neg;
+
+      const headEl = document.getElementById("glass-headline");
+      const subEl = document.getElementById("glass-sub");
+      const metEl = document.getElementById("glass-metrics");
+      const q = document.getElementById("query-box").value.trim();
+
+      if (glassSegment === "overview") {
+        headEl.textContent = fmtAmount(net);
+        subEl.textContent = `${activeDs} • ${rows.length} visible of ${ds.rows.length} rows`;
+        metEl.innerHTML = `
+          <div class="metric-row"><span>Positive Inflow</span><span style="color:var(--pos)">${fmtAmount(pos)}</span></div>
+          <div class="metric-row"><span>Negative Outflow</span><span style="color:var(--neg)">${fmtAmount(neg)}</span></div>
+          <div class="metric-row"><span>Matching Rows</span><span>${rows.length} / ${ds.rows.length}</span></div>
+          <div class="metric-row"><span>Schema Columns</span><span>${ds.cols.length}</span></div>`;
+      } else if (glassSegment === "sql") {
+        headEl.textContent = q ? (q.toUpperCase().startsWith("WHERE") ? "Structured SQL Plan" : "Free-Text Filter") : "Full Table Scan";
+        subEl.textContent = `${rows.length} matched • ${ds.cols.length} columns projected`;
+        metEl.innerHTML = `
+          <div class="metric-row"><span>Dataset</span><span>${activeDs}</span></div>
+          <div class="metric-row"><span>Projection</span><span>* (all)</span></div>
+          <div class="metric-row"><span>Filter</span><span>${q || "None"}</span></div>
+          <div class="metric-row"><span>Order By</span><span>${sortKey ? `${sortKey} ${sortAsc ? "ASC" : "DESC"}` : "None"}</span></div>`;
+      } else {
+        const isSlate = document.documentElement.getAttribute("data-theme") === "slate";
+        headEl.textContent = isSlate ? "Slate Glass" : "Obsidian & Slate Glass";
+        subEl.textContent = isSlate ? "Density: Compact • Blur 22px" : "Density: Comfortable • Blur 28px";
+        metEl.innerHTML = `
+          <div class="metric-row"><span>Theme File</span><span>${isSlate ? "themes/slate_glass.json" : "theme.toml"}</span></div>
+          <div class="metric-row"><span>Glass Opacity</span><span>${isSlate ? "84%" : "88%"}</span></div>
+          <div class="metric-row"><span>Poll Interval</span><span>250 ms</span></div>`;
+      }
+    }
+
+    function playSplash() {
+      stopSplash();
+      const overlay = document.getElementById("splash");
+      const fill = document.getElementById("splash-fill");
+      const readout = document.getElementById("splash-readout");
+      const pctEl = document.getElementById("splash-pct");
+      overlay.classList.add("open");
+      const start = performance.now();
+      const duration = 3200;
+      function tick(now) {
+        const p = Math.min(1, (now - start) / duration);
+        fill.style.width = `${(p * 100).toFixed(1)}%`;
+        readout.style.left = `${Math.max(12, Math.min(88, p * 100))}%`;
+        pctEl.textContent = `${Math.round((1 - p) * 100)}%`;
+        if (p < 1) splashTimer = requestAnimationFrame(tick);
+        else stopSplash();
+      }
+      splashTimer = requestAnimationFrame(tick);
+    }
+
+    function stopSplash() {
+      if (splashTimer) cancelAnimationFrame(splashTimer);
+      splashTimer = null;
+      document.getElementById("splash").classList.remove("open");
+    }
+
+    function copyRunCmd(btn) {
+      navigator.clipboard?.writeText("cargo run");
+      const badge = document.getElementById("copy-badge");
+      badge.textContent = "Copied";
+      setTimeout(() => { badge.textContent = "Copy"; }, 1200);
+    }
+
+    document.addEventListener("keydown", e => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        document.getElementById("query-box").focus();
+      }
+      if (e.key === "Escape") stopSplash();
+    });
+
+    renderGrid();
+  </script>
+</body>
+</html>
