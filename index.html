@@ -728,6 +728,77 @@
       color: var(--table-muted);
     }
 
+    /* Photos / Screenshots Gallery */
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+      margin-bottom: 56px;
+    }
+
+    .shot-card {
+      background: rgba(14, 15, 19, 0.78);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-card);
+      overflow: hidden;
+      cursor: zoom-in;
+      transition: border-color 0.18s, transform 0.18s;
+    }
+    .shot-card:hover {
+      border-color: var(--border-strong);
+      transform: translateY(-2px);
+    }
+
+    .shot-card img {
+      display: block;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      object-fit: cover;
+    }
+
+    .shot-meta {
+      padding: 12px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      border-top: 1px solid var(--table-grid);
+    }
+
+    .shot-meta strong {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--sidebar-text);
+    }
+
+    .shot-meta span {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--table-muted);
+    }
+
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background: rgba(5, 6, 8, 0.86);
+      backdrop-filter: blur(10px);
+      cursor: zoom-out;
+    }
+    .lightbox.open { display: flex; }
+
+    .lightbox img {
+      max-width: min(1160px, 94vw);
+      max-height: 86vh;
+      border-radius: var(--radius-win);
+      border: 1px solid var(--border-strong);
+      box-shadow: 0 28px 90px rgba(0, 0, 0, 0.75);
+    }
+
     /* Footer / Shortcuts */
     footer {
       border-top: 1px solid var(--border-subtle);
@@ -756,7 +827,7 @@
     }
 
     @media (max-width: 560px) {
-      .features { grid-template-columns: 1fr; }
+      .features, .gallery-grid { grid-template-columns: 1fr; }
       .nav-links { display: none; }
     }
   </style>
@@ -787,6 +858,7 @@
       <div class="nav-right">
         <nav class="nav-links">
           <a href="#preview">Preview</a>
+          <a href="#gallery">Photos</a>
           <a href="#features">Features</a>
           <a href="#run">Run</a>
         </nav>
@@ -922,6 +994,40 @@
       </div>
     </section>
 
+    <section id="gallery">
+      <div class="section-title">Photos</div>
+      <div class="gallery-grid">
+        <figure class="shot-card" onclick="openLightbox('assets/idbx-obsidian-workspace.jpg', 'Obsidian & Slate Glass Workspace')">
+          <img src="assets/idbx-obsidian-workspace.jpg" alt="IDBX Obsidian and Slate Glass main workspace with grid and inspector" loading="lazy" />
+          <figcaption class="shot-meta">
+            <strong>Obsidian &amp; Slate Glass</strong>
+            <span>Grid + Frosted Inspector</span>
+          </figcaption>
+        </figure>
+        <figure class="shot-card" onclick="openLightbox('assets/idbx-slate-sql-plan.jpg', 'Slate Glass Theme & SQL Plan')">
+          <img src="assets/idbx-slate-sql-plan.jpg" alt="IDBX Slate Glass preset showing SQL Plan AST inspection" loading="lazy" />
+          <figcaption class="shot-meta">
+            <strong>Slate Glass &amp; SQL Plan</strong>
+            <span>themes/slate_glass.json</span>
+          </figcaption>
+        </figure>
+        <figure class="shot-card" onclick="openLightbox('assets/idbx-new-table-modal.jpg', 'Create New Table Builder Modal')">
+          <img src="assets/idbx-new-table-modal.jpg" alt="IDBX Create New Table modal with typed SQLite column definitions" loading="lazy" />
+          <figcaption class="shot-meta">
+            <strong>New Table Builder</strong>
+            <span>SQLite Schema Modal</span>
+          </figcaption>
+        </figure>
+        <figure class="shot-card" onclick="openLightbox('assets/idbx-startup-loading.jpg', 'Monochrome Startup Loading Sequence')">
+          <img src="assets/idbx-startup-loading.jpg" alt="IDBX monochrome fade-in startup loading sequence" loading="lazy" />
+          <figcaption class="shot-meta">
+            <strong>Monochrome Startup</strong>
+            <span>Fade-in Loading Track</span>
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+
     <section id="features">
       <div class="section-title">What's inside</div>
       <div class="features">
@@ -953,6 +1059,10 @@
       </div>
       <div>Built in Rust with <code>eframe</code> / <code>egui</code> &middot; Obsidian &amp; Slate Glass</div>
     </footer>
+  </div>
+
+  <div id="lightbox" class="lightbox" onclick="closeLightbox()">
+    <img id="lightbox-img" src="" alt="" />
   </div>
 
   <script>
@@ -1193,12 +1303,27 @@
       setTimeout(() => { badge.textContent = "Copy"; }, 1200);
     }
 
+    function openLightbox(src, alt) {
+      const box = document.getElementById("lightbox");
+      const img = document.getElementById("lightbox-img");
+      img.src = src;
+      img.alt = alt;
+      box.classList.add("open");
+    }
+
+    function closeLightbox() {
+      document.getElementById("lightbox").classList.remove("open");
+    }
+
     document.addEventListener("keydown", e => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
         document.getElementById("query-box").focus();
       }
-      if (e.key === "Escape") stopSplash();
+      if (e.key === "Escape") {
+        stopSplash();
+        closeLightbox();
+      }
     });
 
     renderGrid();

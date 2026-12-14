@@ -2,6 +2,16 @@
 
 Desktop financial and operational data workbench in Rust featuring an **Obsidian & Slate Glass** aesthetic, embedded SQLite storage (`idbx.db`), a monochrome fade-in Loading startup sequence, real CSV/JSON/SQLite import & export, Excel-style inline grid editing, and live-reloaded theme tokens.
 
+### Screenshots
+
+| Obsidian & Slate Glass | Slate Glass & SQL Plan |
+| :---: | :---: |
+| ![Obsidian & Slate Glass Workspace](assets/idbx-obsidian-workspace.jpg) | ![Slate Glass SQL Plan](assets/idbx-slate-sql-plan.jpg) |
+
+| New Table Builder | Monochrome Startup |
+| :---: | :---: |
+| ![Create New Table Modal](assets/idbx-new-table-modal.jpg) | ![Monochrome Startup Loading](assets/idbx-startup-loading.jpg) |
+
 ---
 
 ## Framework & Installed Engine
