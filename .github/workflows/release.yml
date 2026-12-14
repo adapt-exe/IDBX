@@ -28,6 +28,7 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
+            pkg-config \
             libfontconfig1-dev \
             libxcb-render0-dev \
             libxcb-shape0-dev \
@@ -69,6 +70,7 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
+            pkg-config \
             libfontconfig1-dev \
             libxcb-render0-dev \
             libxcb-shape0-dev \
@@ -76,7 +78,7 @@ jobs:
             libxkbcommon-dev
       - name: Build release binary
         run: cargo build --release --locked --target ${{ matrix.target }}
-      - name: Package Windows archive
+      - name: Package Windows artifacts
         if: matrix.is_windows
         shell: pwsh
         run: |
@@ -84,12 +86,17 @@ jobs:
           $stage = "dist/idbx-$tag-${{ matrix.target }}"
           New-Item -ItemType Directory -Force -Path $stage | Out-Null
           Copy-Item "target/${{ matrix.target }}/release/${{ matrix.binary }}" "$stage/"
-          Copy-Item "theme.toml", "README.md", "index.html" "$stage/"
-          Copy-Item -Recurse "themes" "$stage/"
+          foreach ($f in @("theme.toml", "README.md", "index.html")) {
+            Copy-Item $f "$stage/"
+          }
+          Copy-Item -Recurse "themes", "assets" "$stage/"
           $zipName = "idbx-$tag-windows-x86_64.zip"
           Compress-Archive -Path "$stage/*" -DestinationPath "dist/$zipName" -Force
-          $hash = (Get-FileHash "dist/$zipName" -Algorithm SHA256).Hash.ToLowerInvariant()
-          "$hash  $zipName" | Out-File -Encoding ascii "dist/$zipName.sha256"
+          $zipHash = (Get-FileHash "dist/$zipName" -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$zipHash  $zipName" | Out-File -Encoding ascii "dist/$zipName.sha256"
+          Copy-Item "target/${{ matrix.target }}/release/${{ matrix.binary }}" "dist/idbx.exe"
+          $exeHash = (Get-FileHash "dist/idbx.exe" -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$exeHash  idbx.exe" | Out-File -Encoding ascii "dist/idbx.exe.sha256"
       - name: Package Unix archive
         if: "!matrix.is_windows"
         shell: bash
@@ -104,7 +111,7 @@ jobs:
           mkdir -p "$STAGE"
           cp "target/${{ matrix.target }}/release/${{ matrix.binary }}" "$STAGE/"
           cp theme.toml README.md index.html "$STAGE/"
-          cp -R themes "$STAGE/"
+          cp -R themes assets "$STAGE/"
           tar -C dist -czf "dist/${ASSET}" "idbx-${TAG}-${{ matrix.target }}"
           rm -rf "$STAGE"
           if command -v sha256sum >/dev/null 2>&1; then
@@ -116,6 +123,7 @@ jobs:
         with:
           name: release-${{ matrix.target }}
           path: |
+            dist/*.exe
             dist/*.zip
             dist/*.tar.gz
             dist/*.sha256
@@ -125,7 +133,6 @@ jobs:
     needs: build
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
           path: artifacts
@@ -133,7 +140,7 @@ jobs:
       - name: Create combined SHA256SUMS
         run: |
           cd artifacts
-          cat *.sha256 > SHA256SUMS.txt
+          cat *.sha256 | tr -d '\r' > SHA256SUMS.txt
       - name: Publish Release
         uses: softprops/action-gh-release@v2
         with:
@@ -141,6 +148,7 @@ jobs:
           name: IDBX ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
           generate_release_notes: true
           files: |
+            artifacts/*.exe
             artifacts/*.zip
             artifacts/*.tar.gz
             artifacts/SHA256SUMS.txt
